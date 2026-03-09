@@ -1,7 +1,8 @@
 /**
- * app.js 遯ｶ繝ｻ郢晢ｽ｡郢ｧ・､郢晢ｽｳ郢晢ｽｭ郢ｧ・ｸ郢昴・繝ｻ・ｽ繝ｻ・ｽ郢晢ｽｻ騾包ｽｻ鬮ｱ・｢鬩包ｽｷ驕假ｽｻ驍ゑｽ｡騾・・ */
+ * app.js — メインロジック・画面遷移管理
+ */
 
-// ===== 霑･・ｶ隲ｷ迢暦ｽｮ・｡騾・・=====
+// ===== 状態管理 =====
 const State = {
   mode: null,       // 'A' | 'B'
   difficulty: null, // 'easy' | 'normal' | 'hard' | 'random'
@@ -12,29 +13,36 @@ const State = {
   score: 0,
   inputDigits: '',
 
-  // 郢晢ｽ｢郢晢ｽｼ郢晞國騾包ｽｨ
+  // モードB用
   timerHandle: null,
   startTime: null,
   timeLimitMs: 0,
 
-  // 陷茨ｽ･陷牙ｸ幢ｽｮ蠕｡・ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ繝ｻ・ｽE髢ｾ・ｪ陷榊供諢幄楜螢ｹ縺｡郢ｧ・､郢晄ｩｸ・ｿ・ｽE
-  // 陋ｻ・､陞ｳ螟ｲ・ｿ・ｽE騾・・繝ｻ・ｽ繝ｻ・ｽ郢晁ｼ釆帷ｹｧ・ｰ繝ｻ・ｽE繝ｻ・ｽ闔遒√裟陞ｳ貅ｯ・｡遒∽ｺ溯ｱ・ｽ｢繝ｻ・ｽE繝ｻ・ｽE  submitting: false,
-  // 郢ｧ・ｲ郢晢ｽｼ郢晢｣ｰ驍ｨ繧・ｽｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ郢晢ｽｩ郢ｧ・ｰ繝ｻ・ｽE繝ｻ・ｽ郢ｧ・ｿ郢ｧ・､郢晢｣ｰ郢ｧ・｢郢昴・繝ｻ・ｽE邵ｺ・ｨ鬩輔・繝ｻ・ｽ繝ｻ・ｽ郢ｧ・ｳ郢晢ｽｼ郢晢ｽｫ郢晁・繝｣郢ｧ・ｯ邵ｺ・ｮ驕ｶ・ｶ陷ｷ逎ｯ莠溯ｱ・ｽ｢繝ｻ・ｽE繝ｻ・ｽE  gameEnded: false,
+  // 入力完了後の自動判定タイマー
+  autoSubmitTimer: null,
+  // 判定処理中フラグ（二重実行防止）
+  submitting: false,
+  // ゲーム終了フラグ（タイムアップと遅延コールバックの競合防止）
+  gameEnded: false,
 };
 
-// ===== 郢ｧ・ｯ郢ｧ・､郢ｧ・ｺ邵ｺ・ｮ郢ｧ・ｯ郢晢ｽｪ郢晢ｽｼ郢晢ｽｳ郢ｧ・｢郢昴・繝ｻ・ｽE =====
+// ===== クイズのクリーンアップ =====
 function cleanupQuiz() {
   if (State.timerHandle) {
     clearTimeout(State.timerHandle);
     State.timerHandle = null;
   }
+  if (State.autoSubmitTimer) {
+    clearTimeout(State.autoSubmitTimer);
+    State.autoSubmitTimer = null;
+  }
   State.submitting = false;
   State.gameEnded = true;
 }
 
-// ===== 騾包ｽｻ鬮ｱ・｢陋ｻ繝ｻ繝ｻ・ｽ繝ｻ・ｽ隴厄ｽｿ邵ｺ繝ｻ=====
+// ===== 画面切り替え =====
 function showScreen(id) {
-  // 郢ｧ・ｯ郢ｧ・､郢ｧ・ｺ騾包ｽｻ鬮ｱ・｢郢ｧ蟶晏ｱｬ郢ｧ蠕鯉ｽ狗ｸｺ・ｨ邵ｺ謳ｾ・ｿ・ｽE陟｢繝ｻ繝ｻ・ｽ繝ｻ・ｽ郢ｧ・ｯ郢晢ｽｪ郢晢ｽｼ郢晢ｽｳ郢ｧ・｢郢昴・繝ｻ・ｽE
+  // クイズ画面を離れるときは必ずクリーンアップ
   const current = document.querySelector('.screen.active');
   if (current && current.id === 'screen-quiz') {
     cleanupQuiz();
@@ -43,31 +51,31 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
 }
 
-// ===== 郢ｧ・ｿ郢ｧ・､郢晏現ﾎ晞包ｽｻ鬮ｱ・｢ =====
+// ===== タイトル画面 =====
 
-/** localStorage 邵ｺ・ｮ陷繝ｻ繝ｻ・ｽ繝ｻ・ｽ郢ｧ蛛ｵ縺｡郢ｧ・､郢晏現ﾎ晞包ｽｻ鬮ｱ・｢邵ｺ・ｫ陷ｿ閧ｴ荳・*/
+/** localStorage の内容をタイトル画面に反映 */
 function refreshTitleScreen() {
   const data = Storage.load();
 
-  // 霑ｴ・ｾ陜ｨ・ｨ邵ｺ・ｮ驕假ｽｰ陷ｿ・ｷ
+  // 現在の称号
   const titleEl = document.getElementById('title-current-title');
   if (data.currentTitle) {
     const t = Trains.getTitles().find(t => t.name === data.currentTitle);
     titleEl.innerHTML = t
-      ? `邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ・ｮ邵ｺ蜉ｱ・・ｸｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽE{renderIconHTML(t.icon, 'height:1.2em;vertical-align:middle;')} ${t.name}`
-      : `邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ・ｮ邵ｺ蜉ｱ・・ｸｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽE{data.currentTitle}`;
+      ? `いまのしょうごう：${renderIconHTML(t.icon, 'height:1.2em;vertical-align:middle;')} ${t.name}`
+      : `いまのしょうごう：${data.currentTitle}`;
   } else {
     titleEl.textContent = '';
   }
 
-  // 驍擾ｽｯ髫ｪ蝓滂ｽｭ・｣髫暦ｽ｣隰ｨ・ｰ
+  // 累計正解数
   const statsEl = document.getElementById('title-stats');
   statsEl.textContent = data.totalCorrect > 0
-    ? `郢ｧ荵晢ｼ樒ｸｺ莉｣・・${data.totalCorrect}郢ｧ繧・ｽ・邵ｺ蟶呻ｼ樒ｸｺ荵晢ｼ杼
+    ? `るいけい ${data.totalCorrect}もん せいかい`
     : '';
 }
 
-// 隘搾ｽｷ陷榊｢灘・邵ｺ・ｫ陷ｿ閧ｴ荳・
+// 起動時に反映
 refreshTitleScreen();
 
 document.getElementById('btn-start').addEventListener('click', () => showScreen('screen-mode'));
@@ -76,7 +84,7 @@ document.getElementById('btn-zukan').addEventListener('click', () => {
   showScreen('screen-zukan');
 });
 
-// ===== 郢晢ｽ｢郢晢ｽｼ郢晁崟竏郁ｬ壹・=====
+// ===== モード選択 =====
 document.querySelectorAll('[data-mode]').forEach(btn => {
   btn.addEventListener('click', () => {
     State.mode = btn.dataset.mode;
@@ -85,7 +93,7 @@ document.querySelectorAll('[data-mode]').forEach(btn => {
 });
 document.getElementById('btn-mode-back').addEventListener('click', () => showScreen('screen-title'));
 
-// ===== 鬮ｮ・｣隴冗§・ｺ・ｦ鬩包ｽｸ隰壹・=====
+// ===== 難易度選択 =====
 document.querySelectorAll('[data-difficulty]').forEach(btn => {
   btn.addEventListener('click', () => {
     State.difficulty = btn.dataset.difficulty;
@@ -95,18 +103,18 @@ document.querySelectorAll('[data-difficulty]').forEach(btn => {
 });
 document.getElementById('btn-difficulty-back').addEventListener('click', () => showScreen('screen-mode'));
 
-// ===== 郢ｧ・ｪ郢晏干縺咏ｹ晢ｽｧ郢晢ｽｳ繝ｻ・ｽE繝ｻ・ｽ陜蝓趣ｽ｡譴ｧ辟・隴弱ｋ菫｣繝ｻ・ｽE繝ｻ・ｽ鬩包ｽｸ隰壹・=====
+// ===== オプション（問題数/時間）選択 =====
 function buildOptionScreen() {
   const title = document.getElementById('option-title');
   const container = document.getElementById('option-buttons');
   container.innerHTML = '';
 
   if (State.mode === 'A') {
-    title.textContent = '郢ｧ繧・ｽ鍋ｸｺ・ｰ邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ蛹ｻ・臥ｹｧ阮吶堤ｸｺ・ｭ';
+    title.textContent = 'もんだいすうをえらんでね';
     [
-      { label: '10郢ｧ繧・ｽ・, value: '10q' },
-      { label: '20郢ｧ繧・ｽ・, value: '20q' },
-      { label: '30郢ｧ繧・ｽ・, value: '30q' },
+      { label: '10もん', value: '10q' },
+      { label: '20もん', value: '20q' },
+      { label: '30もん', value: '30q' },
     ].forEach(opt => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
@@ -115,11 +123,11 @@ function buildOptionScreen() {
       container.appendChild(btn);
     });
   } else {
-    title.textContent = '邵ｺ蛟･ﾂｰ郢ｧ阮呻ｽ堤ｸｺ蛹ｻ・臥ｹｧ阮吶堤ｸｺ・ｭ';
+    title.textContent = 'じかんをえらんでね';
     [
-      { label: '1ふん', value: '1m' },
-      { label: '3ふん', value: '3m' },
-      { label: '5ふん', value: '5m' },
+      { label: '1ぷん', value: '1m' },
+      { label: '3ぷん', value: '3m' },
+      { label: '5ぷん', value: '5m' },
     ].forEach(opt => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
@@ -131,10 +139,10 @@ function buildOptionScreen() {
 }
 document.getElementById('btn-option-back').addEventListener('click', () => showScreen('screen-difficulty'));
 
-// ===== 郢ｧ・ｯ郢ｧ・､郢ｧ・ｺ鬮｢蜿･・ｧ繝ｻ=====
+// ===== クイズ開始 =====
 function startQuizA(option) {
   State.option = option;
-  const count = parseInt(option, 10); // '10q' 遶翫・10
+  const count = parseInt(option, 10); // '10q' → 10
   State.questions = Quiz.generateQuestionList(State.difficulty, count);
   State.currentIndex = 0;
   State.score = 0;
@@ -149,9 +157,9 @@ function startQuizA(option) {
 
 function startQuizB(option) {
   State.option = option;
-  const minutes = parseInt(option, 10); // '1m' 遶翫・1
+  const minutes = parseInt(option, 10); // '1m' → 1
   State.timeLimitMs = minutes * 60 * 1000;
-  State.questions = Quiz.generateQuestionList(State.difficulty, 300);
+  State.questions = Quiz.generateQuestionList(State.difficulty, 300); // 大量に用意
   State.currentIndex = 0;
   State.score = 0;
   State.inputDigits = '';
@@ -162,25 +170,26 @@ function startQuizB(option) {
   showScreen('screen-quiz');
   renderQuestion();
 
+  // タイマー開始
   State.startTime = Date.now();
   State.timerHandle = setTimeout(endQuizB, State.timeLimitMs);
 }
 
-// ===== 陜蝓趣ｽ｡迹夲ｽ｡・ｨ驕会ｽｺ =====
+// ===== 問題表示 =====
 function renderQuestion() {
   const q = State.questions[State.currentIndex];
   ClockSVG.drawClock(q.hour, q.minute);
 
-  // 郢晏･繝｣郢敖郢晢ｽｼ隴厄ｽｴ隴・ｽｰ
+  // ヘッダー更新
   if (State.mode === 'A') {
     document.getElementById('quiz-progress').textContent =
       `${State.currentIndex + 1} / ${State.questions.length}`;
   } else {
-    document.getElementById('quiz-progress').textContent = `郢ｧ繧・ｽ鍋ｸｺ・ｰ邵ｺ繝ｻ${State.currentIndex + 1}`;
+    document.getElementById('quiz-progress').textContent = `もんだい ${State.currentIndex + 1}`;
   }
-  document.getElementById('quiz-score').textContent = `邵ｺ蟶呻ｼ樒ｸｺ荵晢ｼ槭・・ｽE繝ｻ・ｽE{State.score}`;
+  document.getElementById('quiz-score').textContent = `せいかい：${State.score}`;
 
-  // 陷茨ｽ･陷牙ｸ厥懃ｹｧ・ｻ郢昴・繝ｻ・ｽ繝ｻ・ｽ
+  // 入力リセット
   State.inputDigits = '';
   updateAnswerDisplay();
 }
@@ -190,13 +199,24 @@ function updateAnswerDisplay() {
   el.innerHTML = Quiz.formatInputDisplay(State.inputDigits);
   el.classList.remove('flash-error', 'flash-correct');
 
-  // 邵ｲ蠕鯉ｼ・ｸｺ貅倪斡郢ｧ荵敖謳ｾ・ｿ・ｽE郢ｧ・ｿ郢晢ｽｳ邵ｺ・ｮ雎｢・ｻ隲､・ｧ/鬮ｱ讓奇ｽｴ・ｻ隲､・ｧ
+  // 「こたえる」ボタンの活性/非活性
   const complete = Quiz.isInputComplete(State.inputDigits);
   document.getElementById('btn-answer').disabled = !complete;
 
+  // 自動判定タイマー（入力完了から0.5秒後）
+  if (State.autoSubmitTimer) {
+    clearTimeout(State.autoSubmitTimer);
+    State.autoSubmitTimer = null;
+  }
+  if (complete && !State.submitting) {
+    State.autoSubmitTimer = setTimeout(() => {
+      State.autoSubmitTimer = null;
+      if (!State.submitting) submitAnswer();
+    }, 500);
+  }
 }
 
-// ===== 郢昴・繝ｻ・ｽ繝ｻ・ｽ郢ｧ・ｭ郢晢ｽｼ =====
+// ===== テンキー =====
 document.querySelectorAll('.numpad-btn[data-num]').forEach(btn => {
   btn.addEventListener('click', () => {
     const num = btn.dataset.num;
@@ -211,20 +231,26 @@ document.getElementById('numpad-backspace').addEventListener('click', () => {
   updateAnswerDisplay();
 });
 
-// ===== 郢ｧ・ｯ郢ｧ・､郢ｧ・ｺ闕ｳ・ｭ隴・ｽｭ繝ｻ・ｽE繝ｻ・ｽ郢ｧ繝ｻ・∫ｹｧ蜈ｷ・ｿ・ｽE繝ｻ・ｽE====
+// ===== クイズ中断（やめる）=====
 document.getElementById('btn-quiz-quit').addEventListener('click', () => {
-  // cleanupQuiz 邵ｺ・ｯ showScreen 陷繝ｻ繝ｻ・ｽ繝ｻ・ｽ陷ｻ・ｼ邵ｺ・ｰ郢ｧ蠕鯉ｽ・
+  // cleanupQuiz は showScreen 内で呼ばれる
   showScreen('screen-option');
 });
 
-// ===== 邵ｲ蠕鯉ｼ・ｸｺ貅倪斡郢ｧ荵敖謳ｾ・ｿ・ｽE郢ｧ・ｿ郢晢ｽｳ =====
+// ===== 「こたえる」ボタン =====
 document.getElementById('btn-answer').addEventListener('click', submitAnswer);
 
 function submitAnswer() {
+  // 二重実行防止・入力未完了は無視
   if (State.submitting) return;
   if (!Quiz.isInputComplete(State.inputDigits)) return;
 
-  // 髢ｾ・ｪ陷榊供諢幄楜螢ｹ縺｡郢ｧ・､郢晄ｩｸ・ｿ・ｽE郢ｧ蛛ｵ縺冗ｹ晢ｽ｣郢晢ｽｳ郢ｧ・ｻ郢晢ｽｫ
+  // 自動判定タイマーをキャンセル
+  if (State.autoSubmitTimer) {
+    clearTimeout(State.autoSubmitTimer);
+    State.autoSubmitTimer = null;
+  }
+
   State.submitting = true;
   const q = State.questions[State.currentIndex];
   if (Quiz.checkAnswer(q, State.inputDigits)) {
@@ -242,12 +268,14 @@ function onCorrect() {
   showCorrectOverlay();
 
   setTimeout(() => {
+    // タイムアップや「やめる」で既に終了していたら何もしない
     if (State.gameEnded) return;
     State.submitting = false;
     State.currentIndex++;
     if (State.mode === 'A' && State.currentIndex >= State.questions.length) {
       endQuizA();
     } else if (State.mode === 'B' && State.currentIndex >= State.questions.length) {
+      // モードBで問題が尽きた場合（通常は起こらない）
       endQuizB();
     } else {
       renderQuestion();
@@ -269,13 +297,13 @@ function onWrong() {
   }, 800);
 }
 
-// ===== 雎・ｽ｣髫暦ｽ｣郢ｧ・ｨ郢晁ｼ斐♂郢ｧ・ｯ郢昴・=====
+// ===== 正解エフェクト =====
 function showCorrectOverlay() {
   const overlay = document.createElement('div');
   overlay.className = 'correct-overlay';
-  overlay.innerHTML = '<div class="correct-text">邂昴・/div>';
+  overlay.innerHTML = '<div class="correct-text">⭕</div>';
 
-  // 驍丞雀閨夜ｫｮ・ｪ
+  // 紙吹雪
   const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#1dd1a1'];
   for (let i = 0; i < 24; i++) {
     const piece = document.createElement('div');
@@ -294,16 +322,16 @@ function showCorrectOverlay() {
   setTimeout(() => overlay.remove(), 700);
 }
 
-// ===== 闕ｳ閧ｴ・ｭ・｣髫暦ｽ｣郢ｧ・ｨ郢晁ｼ斐♂郢ｧ・ｯ郢昴・=====
+// ===== 不正解エフェクト =====
 function showWrongOverlay() {
   const overlay = document.createElement('div');
   overlay.className = 'wrong-overlay';
-  overlay.innerHTML = '<div class="wrong-text">邵ｺ・｡邵ｺ蠕娯鴬郢ｧ闌ｨ・ｼ繝ｻ/div>';
+  overlay.innerHTML = '<div class="wrong-text">ちがうよ！</div>';
   document.body.appendChild(overlay);
   setTimeout(() => overlay.remove(), 800);
 }
 
-// ===== 郢ｧ・ｯ郢ｧ・､郢ｧ・ｺ驍ｨ繧・ｽｺ繝ｻ=====
+// ===== クイズ終了 =====
 function endQuizA() {
   cleanupQuiz();
 
@@ -325,10 +353,11 @@ function endQuizA() {
 }
 
 function endQuizB() {
+  // 既に終了済みなら二重呼び出しを防ぐ
   if (State.gameEnded) return;
   cleanupQuiz();
 
-  const total = State.currentIndex; // 陷・ｽｺ鬯俶｢ｧ辟・
+  const total = State.currentIndex; // 出題数
   const result = {
     mode: 'B',
     option: State.option,
@@ -342,7 +371,7 @@ function endQuizB() {
   showResult(result);
 }
 
-// ===== 郢晏･ﾎ晉ｹ晄汚・ｿ・ｽE鬮｢・｢隰ｨ・ｰ =====
+// ===== ヘルパー関数 =====
 function renderIconHTML(icon, customStyle = 'height: 1.2em; vertical-align: middle; object-fit: contain;') {
   if (icon && typeof icon === 'string' && icon.endsWith('.png')) {
     return `<img src="${icon}" alt="icon" style="${customStyle}">`;
@@ -350,18 +379,18 @@ function renderIconHTML(icon, customStyle = 'height: 1.2em; vertical-align: midd
   return icon;
 }
 
-// ===== 驕假ｽｰ陷ｿ・ｷ髫暦ｽ｣隰ｾ・ｾ郢ｧ・｢郢昜ｹ斟鍋ｹ晢ｽｼ郢ｧ・ｷ郢晢ｽｧ郢晢ｽｳ =====
+// ===== 称号解放アニメーション =====
 function showTitleUnlockAnimation(titleName) {
   return new Promise(resolve => {
     const t = Trains.getTitles().find(t => t.name === titleName);
     const overlay = document.createElement('div');
     overlay.className = 'title-unlock-overlay';
     overlay.innerHTML = `
-      <div class="title-unlock-train">﨟槫勳</div>
+      <div class="title-unlock-train">🚃</div>
       <div class="title-unlock-badge">
-        <div class="title-unlock-label">﨟櫁р 邵ｺ蜉ｱ・・ｸｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ繝ｻ邵ｺ荵晢ｼ樒ｸｺ蛟･・・・・ｽE繝ｻ・ｽE/div>
+        <div class="title-unlock-label">🎉 しょうごう かいじょ！</div>
         <div class="title-unlock-name">${t ? renderIconHTML(t.icon, 'height:1.4em;vertical-align:middle;') + ' ' + t.name : titleName}</div>
-        <div class="title-unlock-tap">郢ｧ・ｿ郢昴・繝ｻ・ｽE邵ｺ蜉ｱ窶ｻ邵ｺ・ｨ邵ｺ蛟･・・/div>
+        <div class="title-unlock-tap">タップしてとじる</div>
       </div>
     `;
     let done = false;
@@ -373,7 +402,7 @@ function showTitleUnlockAnimation(titleName) {
     }
     overlay.addEventListener('click', dismiss);
     document.body.appendChild(overlay);
-    // 3.5驕伜・縲帝明・ｪ陷榊｢難ｽｶ莠･謔・
+    // 3.5秒で自動消去
     setTimeout(dismiss, 3500);
   });
 }
@@ -384,19 +413,21 @@ async function showTitleUnlockSequence(newTitles) {
   }
 }
 
-// ===== 驍ｨ蜈域｣｡騾包ｽｻ鬮ｱ・｢ =====
+// ===== 結果画面 =====
 function showResult(result) {
+  // 称号・スタンプ解放処理
   const { newTitles, newStamps, highestTitle } = Trains.processUnlocks(result);
 
-  // 郢ｧ・ｹ郢ｧ・ｳ郢ｧ・｢髯ｦ・ｨ驕会ｽｺ
+  // スコア表示
   if (result.mode === 'A') {
     document.getElementById('result-score').textContent =
-      ${result.score} / もん;
+      `${result.score} / ${result.total}もん`;
   } else {
     document.getElementById('result-score').textContent =
-      ${result.score}もん せいかい;
+      `${result.score}もん せいかい！`;
   }
 
+  // 称号表示（最高位の解放済み称号を常時表示）
   const titleEl = document.getElementById('result-title');
   if (highestTitle) {
     const t = Trains.getTitles().find(t => t.name === highestTitle);
@@ -405,6 +436,7 @@ function showResult(result) {
     titleEl.innerHTML = '';
   }
 
+  // スタンプ表示（順次ポップイン）
   const stampsEl = document.getElementById('result-stamps');
   stampsEl.innerHTML = '';
   newStamps.forEach((name, i) => {
@@ -420,13 +452,14 @@ function showResult(result) {
   showScreen('screen-result');
   refreshTitleScreen();
 
-  // 驕假ｽｰ陷ｿ・ｷ髫暦ｽ｣隰ｾ・ｾ郢ｧ・｢郢昜ｹ斟鍋ｹ晢ｽｼ郢ｧ・ｷ郢晢ｽｧ郢晢ｽｳ郢ｧ蝣､・ｵ蜈域｣｡騾包ｽｻ鬮ｱ・｢髯ｦ・ｨ驕会ｽｺ陟募ｾ娯・鬯・・繝ｻ・ｽ繝ｻ・ｽ陷蜥ｲ蜃ｽ
+  // 称号解放アニメーションを結果画面表示後に順次再生
   if (newTitles.length > 0) {
     setTimeout(() => showTitleUnlockSequence(newTitles), 600);
   }
 }
 
 document.getElementById('btn-retry').addEventListener('click', () => {
+  // 同じモード・難易度・設定でリスタート
   if (State.mode === 'A') {
     startQuizA(State.option);
   } else {
@@ -438,7 +471,7 @@ document.getElementById('btn-result-home').addEventListener('click', () => {
   showScreen('screen-title');
 });
 
-// ===== 陜暦ｽｳ鬮鷹・蛻､鬮ｱ・｢ =====
+// ===== 図鑑画面 =====
 document.querySelectorAll('.zukan-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.zukan-tab').forEach(t => t.classList.remove('active'));
@@ -462,28 +495,28 @@ function renderZukan(tab) {
       if (t.secret && !unlocked) {
         div.innerHTML = `
           <div class="zukan-item-icon">${renderIconHTML(t.icon, 'width: 100%; height: 100%; object-fit: contain;')}</div>
-          <div><div class="zukan-item-name">繝ｻ・ｽE繝ｻ・ｽ繝ｻ貊ゑｽｼ貊ゑｽｼ繝ｻ/div>
-          <div class="zukan-item-cond">邵ｺ・ｪ邵ｺ讖ｸ・ｿ・ｽE邵ｺ蛟･・・ｸｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ郢ｧ蜃ｪﾂ・ｦ</div></div>`;
+          <div><div class="zukan-item-name">？？？？</div>
+          <div class="zukan-item-cond">なぞのじょうけん…</div></div>`;
       } else {
         div.innerHTML = `
           <div class="zukan-item-icon">${renderIconHTML(t.icon, 'width: 100%; height: 100%; object-fit: contain;')}</div>
           <div><div class="zukan-item-name">${t.name}</div>
           <div class="zukan-item-cond">
-            郢ｧ繧托ｽｿ・ｽE邵ｺ・ｩA繝ｻ・ｽE繝ｻ・ｽE{t.condText.A}<br>
-            郢ｧ繧托ｽｿ・ｽE邵ｺ・ｩB繝ｻ・ｽE繝ｻ・ｽE{t.condText.B}
+            もーどA：${t.condText.A}<br>
+            もーどB：${t.condText.B}
           </div></div>`;
       }
       content.appendChild(div);
     });
     const hint = document.createElement('div');
     hint.className = 'zukan-secret';
-    hint.textContent = '邵ｺ・ｾ邵ｺ・ｰ邵ｺ・ｿ邵ｺ・ｬ邵ｺ蜉ｱ・・ｸｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ繝ｻ繝ｻ・ｽ繝ｻ・ｽ邵ｺ繧・ｽ狗ｪｶ・ｦ繝ｻ・ｽE繝ｻ・ｽE;
+    hint.textContent = 'まだみぬしょうごうがある…？';
     content.appendChild(hint);
 
   } else {
     const stamps = Trains.getStamps();
 
-    // 郢ｧ・ｹ郢ｧ・ｿ郢晢ｽｳ郢晞斡ﾂ・ｲ隰仙干繝ｰ郢晢ｽｼ
+    // スタンプ進捗バー
     const nonSecretStamps = stamps.filter(s => !s.secret);
     const unlockedCount = nonSecretStamps.filter(s => data.stamps.includes(s.name)).length;
     const progressPct = nonSecretStamps.length > 0
@@ -492,8 +525,8 @@ function renderZukan(tab) {
     progressEl.className = 'zukan-progress';
     progressEl.innerHTML = `
       <div class="zukan-progress-label">
-        <span>郢ｧ・ｹ郢ｧ・ｿ郢晢ｽｳ郢昴・/span>
-        <span>${unlockedCount} / ${nonSecretStamps.length}邵ｺ蛹ｻ窶ｳ</span>
+        <span>スタンプ</span>
+        <span>${unlockedCount} / ${nonSecretStamps.length}えき</span>
       </div>
       <div class="zukan-progress-bar-track">
         <div class="zukan-progress-bar-fill" style="width:${progressPct}%"></div>
@@ -507,9 +540,9 @@ function renderZukan(tab) {
       const iconHTML = renderIconHTML(s.icon, 'max-width:100%;max-height:100%;object-fit:contain;');
       if (s.secret && !unlocked) {
         div.innerHTML = `
-          <div class="zukan-item-icon zukan-item-stamp"><span style="font-size:24px">隨ｶ繝ｻ/span></div>
-          <div><div class="zukan-item-name">繝ｻ・ｽE繝ｻ・ｽ繝ｻ貅倪斡邵ｺ繝ｻ/div>
-          <div class="zukan-item-cond">邵ｺ・ｲ邵ｺ・ｿ邵ｺ・､遯ｶ・ｦ</div></div>`;
+          <div class="zukan-item-icon zukan-item-stamp"><span style="font-size:24px">❓</span></div>
+          <div><div class="zukan-item-name">？？えき</div>
+          <div class="zukan-item-cond">ひみつ…</div></div>`;
       } else {
         div.innerHTML = `
           <div class="zukan-item-icon zukan-item-stamp">${iconHTML}</div>
@@ -520,12 +553,12 @@ function renderZukan(tab) {
     });
     const hint = document.createElement('div');
     hint.className = 'zukan-secret';
-    hint.textContent = '邵ｺ・ｾ邵ｺ・ｰ邵ｺ・ｿ邵ｺ・ｬ郢ｧ・ｹ郢ｧ・ｿ郢晢ｽｳ郢晏干窶ｲ邵ｺ繧・ｽ狗ｪｶ・ｦ繝ｻ・ｽE繝ｻ・ｽE;
+    hint.textContent = 'まだみぬスタンプがある…？';
     content.appendChild(hint);
   }
 }
 
-// ===== 陷会ｽｹ隴ｫ諞ｺ豬ｹ繝ｻ・ｽE繝ｻ・ｽEeb Audio API繝ｻ・ｽE繝ｻ・ｽE====
+// ===== 効果音（Web Audio API）=====
 const AudioCtx = (() => {
   let ctx = null;
   function getCtx() {
@@ -544,7 +577,7 @@ function playSound(type) {
     gain.connect(ctx.destination);
 
     if (type === 'correct') {
-      // 隴丞ｼｱ・狗ｸｺ繝ｻ鬮ｻ・ｳ郢晁ｼ斐＜郢晢ｽｳ郢晁ｼ斐＜郢晢ｽｼ郢晢ｽｬ: C5-E5-G5-C6-E6
+      // 明るい5音ファンファーレ: C5-E5-G5-C6-E6
       const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
       notes.forEach((freq, i) => {
         const o = ctx.createOscillator();
@@ -558,11 +591,11 @@ function playSound(type) {
         o.start(t);
         o.stop(t + 0.15);
       });
-      // 隴崢陋ｻ譎｢・ｿ・ｽEosc邵ｺ・ｯconnect雋ょ現竏ｩ邵ｺ・ｪ邵ｺ・ｮ邵ｺ・ｧdisconnect
+      // 最初のoscはconnect済みなのでdisconnect
       osc.disconnect();
       gain.disconnect();
     } else if (type === 'wrong') {
-      // 2鬮ｻ・ｳ郢晄じ縺倡ｹ晢ｽｼ
+      // 2音ブザー
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(220, ctx.currentTime);
       osc.frequency.setValueAtTime(180, ctx.currentTime + 0.2);
@@ -572,7 +605,6 @@ function playSound(type) {
       osc.stop(ctx.currentTime + 0.45);
     }
   } catch {
-    // AudioContext隴幢ｽｪ郢ｧ・ｵ郢晄劼・ｿ・ｽE郢晁ご閻ｸ陟・・繝ｻ・ｽ繝ｻ・ｽ邵ｺ・ｯ霎滂ｽ｡髫輔・  }
+    // AudioContext未サポート環境では無視
+  }
 }
-
-
