@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:trainfrontview.net)",
+      "Bash(curl -s \"http://trainfrontview.net/sozai.htm\" --insecure -L)",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e1.htm\" --insecure -L)",
+      "Bash(iconv -f shift_jis -t utf-8)",
+      "Bash(python3 -c \":*)",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e1.htm\" --insecure -L -o /tmp/sozai_e1.htm)",
+      "Read(//tmp/**)",
+      "Bash(node -e \":*)",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e1.htm\" --insecure -L -o \"$TEMP/sozai_e1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e2.htm\" --insecure -L -o \"$TEMP/sozai-e2.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e3.htm\" --insecure -L -o \"$TEMP/sozai-e3.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e4.htm\" --insecure -L -o \"$TEMP/sozai-e4.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e5.htm\" --insecure -L -o \"$TEMP/sozai-e5.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e6.htm\" --insecure -L -o \"$TEMP/sozai-e6.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e7.htm\" --insecure -L -o \"$TEMP/sozai-e7.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-e8.htm\" --insecure -L -o \"$TEMP/sozai-e8.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-w1.htm\" --insecure -L -o \"$TEMP/sozai-w1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-w2.htm\" --insecure -L -o \"$TEMP/sozai-w2.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-c1.htm\" --insecure -L -o \"$TEMP/sozai-c1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-t1.htm\" --insecure -L -o \"$TEMP/sozai-t1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-odq1.htm\" --insecure -L -o \"$TEMP/sozai-odq1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-seb1.htm\" --insecure -L -o \"$TEMP/sozai-seb1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-jp1.htm\" --insecure -L -o \"$TEMP/sozai-jp1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/index.htm\" --insecure -L -o \"$TEMP/index.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai.htm\" --insecure -L -o \"$TEMP/sozai.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-t2.htm\" --insecure -L -o \"$TEMP/sozai-t2.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-s1.htm\" --insecure -L -o \"$TEMP/sozai-s1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-tkm1.htm\" --insecure -L -o \"$TEMP/sozai-tkm1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-tob1.htm\" --insecure -L -o \"$TEMP/sozai-tob1.htm\")",
+      "Bash(curl -s \"http://trainfrontview.net/sozai-kese1.htm\" --insecure -L -o \"$TEMP/sozai-kese1.htm\")"
+    ]
+  }
+}

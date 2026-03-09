@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>でんしゃとけいクイズ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- タイトル画面 -->
+  <section id="screen-title" class="screen active">
+    <div class="title-logo">🚃</div>
+    <h1 class="title-main">でんしゃ<br>とけいクイズ</h1>
+    <div class="title-current-title" id="title-current-title"></div>
+    <div class="title-stats" id="title-stats"></div>
+    <button class="btn btn-primary btn-large" id="btn-start">はじめる</button>
+    <button class="btn btn-secondary" id="btn-zukan">ずかん</button>
+  </section>
+
+  <!-- モード選択画面 -->
+  <section id="screen-mode" class="screen">
+    <h2 class="screen-title">モードをえらんでね</h2>
+    <div class="menu-cards">
+      <button class="menu-card" data-mode="A">
+        <div class="menu-card-icon">📝</div>
+        <div class="menu-card-title">もんだいすう</div>
+        <div class="menu-card-desc">きめた もんだいすうに<br>ちょうせん！</div>
+      </button>
+      <button class="menu-card" data-mode="B">
+        <div class="menu-card-icon">⏱️</div>
+        <div class="menu-card-title">じかん</div>
+        <div class="menu-card-desc">きめた じかんで<br>なんもんとけるかな？</div>
+      </button>
+    </div>
+    <button class="btn btn-back" id="btn-mode-back">もどる</button>
+  </section>
+
+  <!-- 難易度選択画面 -->
+  <section id="screen-difficulty" class="screen">
+    <h2 class="screen-title" id="difficulty-subtitle">むずかしさをえらんでね</h2>
+    <div class="menu-cards">
+      <button class="menu-card difficulty-card" data-difficulty="easy">
+        <div class="stars">★☆☆</div>
+        <div class="menu-card-title">かんたん</div>
+        <div class="menu-card-desc">3じ、6じ30ふんなど</div>
+      </button>
+      <button class="menu-card difficulty-card" data-difficulty="normal">
+        <div class="stars">★★☆</div>
+        <div class="menu-card-title">ふつう</div>
+        <div class="menu-card-desc">2じ15ふん、4じ45ふんなど</div>
+      </button>
+      <button class="menu-card difficulty-card" data-difficulty="hard">
+        <div class="stars">★★★</div>
+        <div class="menu-card-title">むずかしい</div>
+        <div class="menu-card-desc">7じ23ふん、11じ07ふんなど</div>
+      </button>
+      <button class="menu-card difficulty-card" data-difficulty="random">
+        <div class="stars">🎲</div>
+        <div class="menu-card-title">おまかせ</div>
+        <div class="menu-card-desc">いろんなレベルがまざるよ</div>
+      </button>
+    </div>
+    <button class="btn btn-back" id="btn-difficulty-back">もどる</button>
+  </section>
+
+  <!-- 問題数・時間選択画面 -->
+  <section id="screen-option" class="screen">
+    <h2 class="screen-title" id="option-title"></h2>
+    <div class="option-buttons" id="option-buttons"></div>
+    <button class="btn btn-back" id="btn-option-back">もどる</button>
+  </section>
+
+  <!-- クイズ画面 -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <button class="btn-quit" id="btn-quiz-quit">やめる</button>
+      <span id="quiz-progress">1 / 10</span>
+      <span id="quiz-score">せいかい：0</span>
+    </div>
+
+    <div id="clock-container">
+      <svg id="clock-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="answer-display" id="answer-display"></div>
+
+    <div class="numpad">
+      <div class="numpad-row">
+        <button class="numpad-btn" data-num="7">7</button>
+        <button class="numpad-btn" data-num="8">8</button>
+        <button class="numpad-btn" data-num="9">9</button>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-btn" data-num="4">4</button>
+        <button class="numpad-btn" data-num="5">5</button>
+        <button class="numpad-btn" data-num="6">6</button>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-btn" data-num="1">1</button>
+        <button class="numpad-btn" data-num="2">2</button>
+        <button class="numpad-btn" data-num="3">3</button>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-btn numpad-wide" data-num="0">0</button>
+        <button class="numpad-btn numpad-back" id="numpad-backspace">←</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-large" id="btn-answer" disabled>こたえる</button>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="screen-result" class="screen">
+    <h2 class="screen-title">けっか</h2>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-stamps" id="result-stamps"></div>
+    <button class="btn btn-primary btn-large" id="btn-retry">もういちど</button>
+    <button class="btn btn-secondary" id="btn-result-home">タイトルへ</button>
+  </section>
+
+  <!-- 図鑑画面 -->
+  <section id="screen-zukan" class="screen">
+    <h2 class="screen-title">ずかん</h2>
+    <div class="zukan-tabs">
+      <button class="zukan-tab active" data-tab="titles">称号</button>
+      <button class="zukan-tab" data-tab="stamps">スタンプ</button>
+    </div>
+    <div id="zukan-content" class="zukan-content"></div>
+    <button class="btn btn-back" id="btn-zukan-back">もどる</button>
+  </section>
+
+  <script src="js/trains.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
