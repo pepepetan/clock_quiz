@@ -574,14 +574,14 @@ body {
 }
 
 /* スタンプ用 — 丸枠デザイン */
-.zukan-item-stamp .zukan-item-icon {
+.zukan-item-icon.zukan-item-stamp {
   border-radius: 50%;
   border: 3px solid var(--color-secondary);
   background: #e3f2fd;
   font-size: 26px;
 }
 
-.zukan-item.locked .zukan-item-stamp .zukan-item-icon {
+.zukan-item.locked .zukan-item-icon.zukan-item-stamp {
   border-color: #bbb;
   background: #f0f0f0;
 }

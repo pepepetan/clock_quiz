@@ -18,8 +18,6 @@ const State = {
   startTime: null,
   timeLimitMs: 0,
 
-  // 入力完了後の自動判定タイマー
-  autoSubmitTimer: null,
   // 判定処理中フラグ（二重実行防止）
   submitting: false,
   // ゲーム終了フラグ（タイムアップと遅延コールバックの競合防止）
@@ -31,10 +29,6 @@ function cleanupQuiz() {
   if (State.timerHandle) {
     clearTimeout(State.timerHandle);
     State.timerHandle = null;
-  }
-  if (State.autoSubmitTimer) {
-    clearTimeout(State.autoSubmitTimer);
-    State.autoSubmitTimer = null;
   }
   State.submitting = false;
   State.gameEnded = true;
@@ -202,18 +196,6 @@ function updateAnswerDisplay() {
   // 「こたえる」ボタンの活性/非活性
   const complete = Quiz.isInputComplete(State.inputDigits);
   document.getElementById('btn-answer').disabled = !complete;
-
-  // 自動判定タイマー（入力完了から0.5秒後）
-  if (State.autoSubmitTimer) {
-    clearTimeout(State.autoSubmitTimer);
-    State.autoSubmitTimer = null;
-  }
-  if (complete && !State.submitting) {
-    State.autoSubmitTimer = setTimeout(() => {
-      State.autoSubmitTimer = null;
-      if (!State.submitting) submitAnswer();
-    }, 500);
-  }
 }
 
 // ===== テンキー =====

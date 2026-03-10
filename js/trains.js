@@ -87,9 +87,25 @@ const Trains = (() => {
         r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '20q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 50),
     },
-    // シークレット称号（条件は非公開）
-    { name: '？？？？', icon: 'assets/titles/title_secret.png', motif: '？', condText: { A: 'なぞのじょうけん…', B: 'なぞのじょうけん…' }, condition: () => false, secret: true },
-    { name: '？？？？', icon: 'assets/titles/title_secret.png', motif: '？', condText: { A: 'まだだれもみたことがない', B: 'まだだれもみたことがない' }, condition: () => false, secret: true },
+    // シークレット称号
+    {
+      name: 'ドクターイエロー',
+      icon: 'assets/titles/title_doctoryellow.png',
+      motif: '新幹線電気軌道総合試験車',
+      condText: { A: '★★★で30もんぜんもんせいかい', B: '5ふんで60もんいじょうせいかい' },
+      condition: (r) =>
+        r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '30q' && r.isAllCorrect) :
+          (r.option === '5m' && r.score >= 60),
+      secret: true,
+    },
+    {
+      name: 'リニアモーターカー',
+      icon: 'assets/titles/title_maglev.png',
+      motif: '超電導リニア（L0系）',
+      condText: { A: 'るいけい1000もんせいかい', B: 'るいけい1000もんせいかい' },
+      condition: (_, data) => data.totalCorrect >= 1000,
+      secret: true,
+    },
   ];
 
   // ===== スタンプデータ =====
@@ -130,24 +146,39 @@ const Trains = (() => {
       condition: (r) => r.difficulty === 'hard',
     },
     {
-      name: '札幌駅', icon: '⛄',
+      name: '札幌駅', icon: 'assets/stamps/stamp_sapporo.png',
       condText: 'るいけい200もんせいかい',
       condition: (_, data) => data.totalCorrect >= 200,
     },
     {
-      name: '函館駅', icon: '🦑',
+      name: '函館駅', icon: 'assets/stamps/stamp_hakodate.png',
       condText: 'モードBで5ふんプレイ',
       condition: (r) => r.mode === 'B' && r.option === '5m',
     },
     {
-      name: '金沢駅', icon: '🥁',
+      name: '金沢駅', icon: 'assets/stamps/stamp_kanazawa.png',
       condText: 'せいかいりつ100%をはじめてたっせい',
       condition: (r) => r.isAllCorrect && r.mode === 'A',
     },
     // シークレットスタンプ
-    { name: '？？駅', icon: '❓', condText: 'ひみつ…', condition: () => false, secret: true },
-    { name: '？？駅', icon: '❓', condText: 'ひみつ…', condition: () => false, secret: true },
-    { name: '？？駅', icon: '❓', condText: 'まだだれもみたことがない', condition: () => false, secret: true },
+    {
+      name: '大宮駅', icon: 'assets/stamps/stamp_omiya.png',
+      condText: 'るいけい300もんせいかい',
+      condition: (_, data) => data.totalCorrect >= 300,
+      secret: true,
+    },
+    {
+      name: 'さいたま新都心駅', icon: 'assets/stamps/stamp_saitama.png',
+      condText: 'おまかせでモードBをプレイ',
+      condition: (r) => r.mode === 'B' && r.difficulty === 'random',
+      secret: true,
+    },
+    {
+      name: '東鷲宮駅', icon: 'assets/stamps/stamp_washinomiya.png',
+      condText: 'おまかせでぜんもんせいかい',
+      condition: (r) => r.mode === 'A' && r.difficulty === 'random' && r.isAllCorrect,
+      secret: true,
+    },
   ];
 
   /**

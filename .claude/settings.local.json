@@ -30,7 +30,24 @@
       "Bash(curl -s \"http://trainfrontview.net/sozai-s1.htm\" --insecure -L -o \"$TEMP/sozai-s1.htm\")",
       "Bash(curl -s \"http://trainfrontview.net/sozai-tkm1.htm\" --insecure -L -o \"$TEMP/sozai-tkm1.htm\")",
       "Bash(curl -s \"http://trainfrontview.net/sozai-tob1.htm\" --insecure -L -o \"$TEMP/sozai-tob1.htm\")",
-      "Bash(curl -s \"http://trainfrontview.net/sozai-kese1.htm\" --insecure -L -o \"$TEMP/sozai-kese1.htm\")"
+      "Bash(curl -s \"http://trainfrontview.net/sozai-kese1.htm\" --insecure -L -o \"$TEMP/sozai-kese1.htm\")",
+      "Bash(mv assets/titles/title_tram_1773069918687.png assets/titles/title_tram.png)",
+      "Bash(mv assets/titles/title_local_1773069931783.png assets/titles/title_local.png)",
+      "Bash(mv assets/titles/title_rapid_1773069948376.png assets/titles/title_rapid.png)",
+      "Bash(mv assets/titles/title_express_1773069964038.png assets/titles/title_express.png)",
+      "Bash(mv assets/titles/title_thunderbird_1773069977256.png assets/titles/title_thunderbird.png)",
+      "Bash(mv assets/titles/title_railstar_1773069988395.png assets/titles/title_railstar.png)",
+      "Bash(mv assets/titles/title_kodama_1773070000983.png assets/titles/title_kodama.png)",
+      "Bash(mv assets/titles/title_hikari_1773070012175.png assets/titles/title_hikari.png)",
+      "Bash(mv assets/titles/title_nozomi_1773070024908.png assets/titles/title_nozomi.png)",
+      "Bash(mv assets/titles/title_secret_1773070037783.png assets/titles/title_secret.png)",
+      "Bash(mv assets/stamps/stamp_tokyo_1773070062694.png assets/stamps/stamp_tokyo.png)",
+      "Bash(mv assets/stamps/stamp_shinjuku_1773070078823.png assets/stamps/stamp_shinjuku.png)",
+      "Bash(mv assets/stamps/stamp_shibuya_1773070092178.png assets/stamps/stamp_shibuya.png)",
+      "Bash(mv assets/stamps/stamp_osaka_1773070110446.png assets/stamps/stamp_osaka.png)",
+      "Bash(mv assets/stamps/stamp_kyoto_1773070125651.png assets/stamps/stamp_kyoto.png)",
+      "Bash(mv assets/stamps/stamp_nagoya_1773070137893.png assets/stamps/stamp_nagoya.png)",
+      "Bash(mv assets/stamps/stamp_hakata_1773070152052.png assets/stamps/stamp_hakata.png)"
     ]
   }
 }
