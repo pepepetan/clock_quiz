@@ -47,7 +47,8 @@
       "Bash(mv assets/stamps/stamp_osaka_1773070110446.png assets/stamps/stamp_osaka.png)",
       "Bash(mv assets/stamps/stamp_kyoto_1773070125651.png assets/stamps/stamp_kyoto.png)",
       "Bash(mv assets/stamps/stamp_nagoya_1773070137893.png assets/stamps/stamp_nagoya.png)",
-      "Bash(mv assets/stamps/stamp_hakata_1773070152052.png assets/stamps/stamp_hakata.png)"
+      "Bash(mv assets/stamps/stamp_hakata_1773070152052.png assets/stamps/stamp_hakata.png)",
+      "Bash(node --version)"
     ]
   }
 }
