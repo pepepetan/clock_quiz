@@ -2,6 +2,30 @@
  * app.js — メインロジック・画面遷移管理
  */
 
+// ===== BGM =====
+const Bgm = (() => {
+  const audio = new Audio('assets/sounds/2_23_AM.mp3');
+  audio.loop = true;
+  audio.volume = 0.2; // 控えめな音量
+
+  function play() {
+    audio.muted = !soundEnabled;
+    audio.currentTime = 0;
+    audio.play().catch(() => {}); // autoplay policy 対策
+  }
+
+  function stop() {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+
+  function setMuted(muted) {
+    audio.muted = muted;
+  }
+
+  return { play, stop, setMuted };
+})();
+
 // ===== 状態管理 =====
 const State = {
   mode: null,       // 'A' | 'B'
@@ -32,6 +56,7 @@ function cleanupQuiz() {
   }
   State.submitting = false;
   State.gameEnded = true;
+  Bgm.stop();
 }
 
 // ===== 画面切り替え =====
@@ -65,12 +90,23 @@ function refreshTitleScreen() {
   // 累計正解数
   const statsEl = document.getElementById('title-stats');
   statsEl.textContent = data.totalCorrect > 0
-    ? `るいけい ${data.totalCorrect}もん せいかい`
+    ? `ぜんぶで ${data.totalCorrect}もん せいかい`
     : '';
 }
 
 // 起動時に反映
 refreshTitleScreen();
+
+// ===== 音量トグル =====
+let soundEnabled = Storage.getSoundEnabled();
+const _soundBtn = document.getElementById('btn-sound-toggle');
+_soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+_soundBtn.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  Storage.setSoundEnabled(soundEnabled);
+  _soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+  Bgm.setMuted(!soundEnabled);
+});
 
 document.getElementById('btn-start').addEventListener('click', () => showScreen('screen-mode'));
 document.getElementById('btn-zukan').addEventListener('click', () => {
@@ -103,29 +139,35 @@ function buildOptionScreen() {
   const container = document.getElementById('option-buttons');
   container.innerHTML = '';
 
+  const data = Storage.load();
+
   if (State.mode === 'A') {
     title.textContent = 'もんだいすうをえらんでね';
     [
-      { label: '10もん', value: '10q' },
-      { label: '20もん', value: '20q' },
-      { label: '30もん', value: '30q' },
+      { label: '10もん', value: '10q', total: 10 },
+      { label: '20もん', value: '20q', total: 20 },
+      { label: '30もん', value: '30q', total: 30 },
     ].forEach(opt => {
+      const best = data.bestScores.modeA[opt.value] || 0;
+      const bestText = best > 0 ? `さいこう：${best} / ${opt.total}もん` : 'きろくなし';
       const btn = document.createElement('button');
       btn.className = 'option-btn';
-      btn.textContent = opt.label;
+      btn.innerHTML = `<span class="option-btn-label">${opt.label}</span><span class="option-btn-best">${bestText}</span>`;
       btn.addEventListener('click', () => startQuizA(opt.value));
       container.appendChild(btn);
     });
   } else {
-    title.textContent = 'じかんをえらんでね';
+    title.textContent = '時間をえらんでね';
     [
-      { label: '1ぷん', value: '1m' },
-      { label: '3ぷん', value: '3m' },
-      { label: '5ぷん', value: '5m' },
+      { label: '1分', value: '1m' },
+      { label: '3分', value: '3m' },
+      { label: '5分', value: '5m' },
     ].forEach(opt => {
+      const best = data.bestScores.modeB[opt.value] || 0;
+      const bestText = best > 0 ? `さいこう：${best}もん` : 'きろくなし';
       const btn = document.createElement('button');
       btn.className = 'option-btn';
-      btn.textContent = opt.label;
+      btn.innerHTML = `<span class="option-btn-label">${opt.label}</span><span class="option-btn-best">${bestText}</span>`;
       btn.addEventListener('click', () => startQuizB(opt.value));
       container.appendChild(btn);
     });
@@ -146,6 +188,7 @@ function startQuizA(option) {
 
   ClockSVG.resetClock();
   showScreen('screen-quiz');
+  Bgm.play();
   renderQuestion();
 }
 
@@ -162,6 +205,7 @@ function startQuizB(option) {
 
   ClockSVG.resetClock();
   showScreen('screen-quiz');
+  Bgm.play();
   renderQuestion();
 
   // タイマー開始
@@ -363,6 +407,7 @@ function renderIconHTML(icon, customStyle = 'height: 1.2em; vertical-align: midd
 
 // ===== 称号解放アニメーション =====
 function showTitleUnlockAnimation(titleName) {
+  playSound('titleUnlock');
   return new Promise(resolve => {
     const t = Trains.getTitles().find(t => t.name === titleName);
     const overlay = document.createElement('div');
@@ -476,7 +521,7 @@ function renderZukan(tab) {
       div.className = `zukan-item${unlocked ? '' : ' locked'}`;
       if (t.secret && !unlocked) {
         div.innerHTML = `
-          <div class="zukan-item-icon">${renderIconHTML(t.icon, 'width: 100%; height: 100%; object-fit: contain;')}</div>
+          <div class="zukan-item-icon"><span style="font-size:32px">❓</span></div>
           <div><div class="zukan-item-name">？？？？</div>
           <div class="zukan-item-cond">なぞのじょうけん…</div></div>`;
       } else {
@@ -484,8 +529,8 @@ function renderZukan(tab) {
           <div class="zukan-item-icon">${renderIconHTML(t.icon, 'width: 100%; height: 100%; object-fit: contain;')}</div>
           <div><div class="zukan-item-name">${t.name}</div>
           <div class="zukan-item-cond">
-            もーどA：${t.condText.A}<br>
-            もーどB：${t.condText.B}
+            モードA：${t.condText.A}<br>
+            モードB：${t.condText.B}
           </div></div>`;
       }
       content.appendChild(div);
@@ -508,7 +553,7 @@ function renderZukan(tab) {
     progressEl.innerHTML = `
       <div class="zukan-progress-label">
         <span>スタンプ</span>
-        <span>${unlockedCount} / ${nonSecretStamps.length}えき</span>
+        <span>${unlockedCount} / ${nonSecretStamps.length}駅</span>
       </div>
       <div class="zukan-progress-bar-track">
         <div class="zukan-progress-bar-fill" style="width:${progressPct}%"></div>
@@ -523,8 +568,8 @@ function renderZukan(tab) {
       if (s.secret && !unlocked) {
         div.innerHTML = `
           <div class="zukan-item-icon zukan-item-stamp"><span style="font-size:24px">❓</span></div>
-          <div><div class="zukan-item-name">？？えき</div>
-          <div class="zukan-item-cond">ひみつ…</div></div>`;
+          <div><div class="zukan-item-name">？？駅</div>
+          <div class="zukan-item-cond">${s.condText}</div></div>`;
       } else {
         div.innerHTML = `
           <div class="zukan-item-icon zukan-item-stamp">${iconHTML}</div>
@@ -551,12 +596,9 @@ const AudioCtx = (() => {
 })();
 
 function playSound(type) {
+  if (!soundEnabled) return;
   try {
     const ctx = AudioCtx.getCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
 
     if (type === 'correct') {
       // 明るい5音ファンファーレ: C5-E5-G5-C6-E6
@@ -573,11 +615,12 @@ function playSound(type) {
         o.start(t);
         o.stop(t + 0.15);
       });
-      // 最初のoscはconnect済みなのでdisconnect
-      osc.disconnect();
-      gain.disconnect();
     } else if (type === 'wrong') {
       // 2音ブザー
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(220, ctx.currentTime);
       osc.frequency.setValueAtTime(180, ctx.currentTime + 0.2);
@@ -585,6 +628,22 @@ function playSound(type) {
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
       osc.start(ctx.currentTime);
       osc.stop(ctx.currentTime + 0.45);
+    } else if (type === 'titleUnlock') {
+      // 称号解放ジングル: ド・ミ・ソ・ド・ミ・ソ・ド（上昇ファンファーレ）
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093];
+      notes.forEach((freq, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.frequency.value = freq;
+        o.type = 'sine';
+        const t = ctx.currentTime + i * 0.12;
+        g.gain.setValueAtTime(0.2, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        o.start(t);
+        o.stop(t + 0.22);
+      });
     }
   } catch {
     // AudioContext未サポート環境では無視

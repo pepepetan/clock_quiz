@@ -9,80 +9,80 @@ const Trains = (() => {
   // result: { mode, option, difficulty, score, total, accuracy, isAllCorrect }
   const TITLES = [
     {
-      name: 'チンチンでんしゃ',
+      name: 'チンチン電車',
       icon: 'assets/titles/title_tram.png',
       motif: '路面電車（都電荒川線）',
       condText: { A: 'はじめてクリア', B: 'はじめてクリア' },
       condition: () => true, // 初回クリアで必ず解放
     },
     {
-      name: 'かくえきていしゃ',
+      name: '各駅停車',
       icon: 'assets/titles/title_local.png',
       motif: '各駅停車（山手線）',
-      condText: { A: 'せいかいりつ50%いじょう', B: '3ふんで5もんいじょうせいかい' },
+      condText: { A: 'せいかいりつ50%いじょう', B: '3分で5もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? r.accuracy >= 50 :
           (r.option === '3m' && r.score >= 5),
     },
     {
-      name: 'かいそく',
+      name: '快速',
       icon: 'assets/titles/title_rapid.png',
       motif: '快速（中央快速線）',
-      condText: { A: 'せいかいりつ65%いじょう', B: '3ふんで10もんいじょうせいかい' },
+      condText: { A: 'せいかいりつ65%いじょう', B: '3分で10もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? r.accuracy >= 65 :
           (r.option === '3m' && r.score >= 10),
     },
     {
-      name: 'きゅうこう',
+      name: '急行',
       icon: 'assets/titles/title_express.png',
       motif: '急行（小田急線）',
-      condText: { A: 'せいかいりつ75%いじょう', B: '3ふんで15もんいじょうせいかい' },
+      condText: { A: 'せいかいりつ75%いじょう', B: '3分で15もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? r.accuracy >= 75 :
           (r.option === '3m' && r.score >= 15),
     },
     {
-      name: 'とっきゅう サンダーバード',
+      name: '特急 サンダーバード',
       icon: 'assets/titles/title_thunderbird.png',
       motif: '特急（北陸本線）',
-      condText: { A: 'せいかいりつ85%いじょう', B: '3ふんで20もんいじょうせいかい' },
+      condText: { A: 'せいかいりつ85%いじょう', B: '3分で20もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? r.accuracy >= 85 :
           (r.option === '3m' && r.score >= 20),
     },
     {
-      name: 'とっきゅう ひかりレールスター',
+      name: '特急 ひかりレールスター',
       icon: 'assets/titles/title_railstar.png',
       motif: '特急（山陽新幹線系）',
-      condText: { A: '20もんでぜんもんせいかい', B: '5ふんで30もんいじょうせいかい' },
+      condText: { A: '20もんでぜんもんせいかい', B: '5分で30もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? (r.option === '20q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 30),
     },
     {
-      name: 'しんかんせん こだま',
+      name: '新幹線 こだま',
       icon: 'assets/titles/title_kodama.png',
       motif: '東海道新幹線（各停）',
-      condText: { A: '★★★でせいかいりつ85%いじょう', B: '5ふんで35もんいじょうせいかい' },
+      condText: { A: '★★★でせいかいりつ85%いじょう', B: '5分で35もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? (r.difficulty === 'hard' && r.accuracy >= 85) :
           (r.option === '5m' && r.score >= 35),
     },
     {
-      name: 'しんかんせん ひかり',
+      name: '新幹線 ひかり',
       icon: 'assets/titles/title_hikari.png',
       motif: '東海道新幹線',
-      condText: { A: '★★★でせいかいりつ90%いじょう', B: '5ふんで40もんいじょうせいかい' },
+      condText: { A: '★★★でせいかいりつ90%いじょう', B: '5分で40もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? (r.difficulty === 'hard' && r.accuracy >= 90) :
           (r.option === '5m' && r.score >= 40),
     },
     {
-      name: 'しんかんせん のぞみ',
+      name: '新幹線 のぞみ',
       icon: 'assets/titles/title_nozomi.png',
       motif: '東海道新幹線（最速）',
-      condText: { A: '★★★で20もんぜんもんせいかい', B: '5ふんで50もんいじょうせいかい' },
+      condText: { A: '★★★で20もんぜんもんせいかい', B: '5分で50もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '20q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 50),
@@ -92,7 +92,7 @@ const Trains = (() => {
       name: 'ドクターイエロー',
       icon: 'assets/titles/title_doctoryellow.png',
       motif: '新幹線電気軌道総合試験車',
-      condText: { A: '★★★で30もんぜんもんせいかい', B: '5ふんで60もんいじょうせいかい' },
+      condText: { A: '★★★で30もんぜんもんせいかい', B: '5分で60もんいじょうせいかい' },
       condition: (r) =>
         r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '30q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 60),
@@ -102,8 +102,8 @@ const Trains = (() => {
       name: 'リニアモーターカー',
       icon: 'assets/titles/title_maglev.png',
       motif: '超電導リニア（L0系）',
-      condText: { A: 'るいけい1000もんせいかい', B: 'るいけい1000もんせいかい' },
-      condition: (_, data) => data.totalCorrect >= 1000,
+      condText: { A: 'ぜんぶで400もんせいかい', B: 'ぜんぶで400もんせいかい' },
+      condition: (_, data) => data.totalCorrect >= 400,
       secret: true,
     },
   ];
@@ -117,7 +117,7 @@ const Trains = (() => {
     },
     {
       name: '新宿駅', icon: 'assets/stamps/stamp_shinjuku.png',
-      condText: 'るいけい50もんせいかい',
+      condText: 'ぜんぶで50もんせいかい',
       condition: (_, data) => data.totalCorrect >= 50,
     },
     {
@@ -127,7 +127,7 @@ const Trains = (() => {
     },
     {
       name: '大阪駅', icon: 'assets/stamps/stamp_osaka.png',
-      condText: 'るいけい100もんせいかい',
+      condText: 'ぜんぶで100もんせいかい',
       condition: (_, data) => data.totalCorrect >= 100,
     },
     {
@@ -147,12 +147,12 @@ const Trains = (() => {
     },
     {
       name: '札幌駅', icon: 'assets/stamps/stamp_sapporo.png',
-      condText: 'るいけい200もんせいかい',
+      condText: 'ぜんぶで200もんせいかい',
       condition: (_, data) => data.totalCorrect >= 200,
     },
     {
       name: '函館駅', icon: 'assets/stamps/stamp_hakodate.png',
-      condText: 'モードBで5ふんプレイ',
+      condText: 'モードBで5分プレイ',
       condition: (r) => r.mode === 'B' && r.option === '5m',
     },
     {
@@ -163,7 +163,7 @@ const Trains = (() => {
     // シークレットスタンプ
     {
       name: '大宮駅', icon: 'assets/stamps/stamp_omiya.png',
-      condText: 'るいけい300もんせいかい',
+      condText: 'ぜんぶで300もんせいかい',
       condition: (_, data) => data.totalCorrect >= 300,
       secret: true,
     },

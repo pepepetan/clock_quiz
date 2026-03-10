@@ -15,6 +15,7 @@ const Storage = (() => {
     stamps: [],
     totalCorrect: 0,
     totalPlayed: 0,
+    soundEnabled: true,
   };
 
   function load() {
@@ -83,6 +84,16 @@ const Storage = (() => {
     return false;
   }
 
+  function getSoundEnabled() {
+    return load().soundEnabled ?? true;
+  }
+
+  function setSoundEnabled(enabled) {
+    const data = load();
+    data.soundEnabled = enabled;
+    save(data);
+  }
+
   return {
     load,
     save,
@@ -91,5 +102,7 @@ const Storage = (() => {
     unlockTitle,
     setCurrentTitle,
     addStamp,
+    getSoundEnabled,
+    setSoundEnabled,
   };
 })();

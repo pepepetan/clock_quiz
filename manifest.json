@@ -1,0 +1,23 @@
+{
+  "name": "電車とけいクイズ",
+  "short_name": "とけいクイズ",
+  "description": "アナログ時計を読んでこたえる、電車をテーマにしたクイズアプリ",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fef9f0",
+  "theme_color": "#e8530a",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

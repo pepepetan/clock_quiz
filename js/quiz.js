@@ -71,6 +71,11 @@ const Quiz = (() => {
     }
   }
 
+  /** 先頭2桁が10/11/12時の2桁時刻表記かどうか */
+  function isTwoDigitHour(d0, d1) {
+    return d0 === '1' && '012'.includes(d1);
+  }
+
   /**
    * Parses compact time input.
    * 3 digits => HMM, 4 digits => HHMM
@@ -80,6 +85,9 @@ const Quiz = (() => {
    */
   function parseInput(raw) {
     if (!raw || raw.length < 3 || raw.length > 4) return null;
+
+    // 先頭が '1' で2桁目が '0'/'1'/'2' の場合は必ず HHMM 形式（4桁必須）
+    if (raw.length === 3 && isTwoDigitHour(raw[0], raw[1])) return null;
 
     let hour;
     let minute;
@@ -128,12 +136,19 @@ const Quiz = (() => {
       hourPart = blank + digit(digits[0]);
       minPart = blank + blank;
     } else {
-      hourPart = blank + digit(digits[0]);
-      minPart = digit(digits[1]) + blank;
+      // length === 2 または length === 3（parseInput が null を返した場合）
+      if (isTwoDigitHour(digits[0], digits[1])) {
+        // 10/11/12 時：HHMM 形式で表示
+        hourPart = digit(digits[0]) + digit(digits[1]);
+        minPart = digits.length >= 3 ? digit(digits[2]) + blank : blank + blank;
+      } else {
+        hourPart = blank + digit(digits[0]);
+        minPart = digit(digits[1]) + blank;
+      }
     }
 
-    return `<span class="answer-group">${hourPart}<span class="answer-label">じ</span></span>`
-         + `<span class="answer-group">${minPart}<span class="answer-label">ふん</span></span>`;
+    return `<span class="answer-group">${hourPart}<span class="answer-label">時</span></span>`
+         + `<span class="answer-group">${minPart}<span class="answer-label">分</span></span>`;
   }
 
   /**
@@ -161,7 +176,7 @@ const Quiz = (() => {
    */
   function formatAnswer(q) {
     const min = String(q.minute).padStart(2, '0');
-    return `${q.hour}じ${min}ふん`;
+    return `${q.hour}時${min}分`;
   }
 
   /**
@@ -180,21 +195,17 @@ const Quiz = (() => {
     }
 
     if (pos === 1) {
-      if (digits[0] === '1') {
-        return '012345'.includes(newDigit);
-      }
       return '012345'.includes(newDigit);
     }
 
     if (pos === 2) {
-      const isTwoDigitHour = digits[0] === '1' && '012'.includes(digits[1]);
-      if (isTwoDigitHour) {
+      if (isTwoDigitHour(digits[0], digits[1])) {
         return '012345'.includes(newDigit);
       }
       return true;
     }
 
-    return digits[0] === '1' && '012'.includes(digits[1]);
+    return isTwoDigitHour(digits[0], digits[1]);
   }
 
   return {

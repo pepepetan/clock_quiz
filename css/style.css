@@ -3,6 +3,8 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 
 :root {
@@ -27,6 +29,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -230,6 +233,22 @@ body {
   transition: transform 0.1s, background 0.1s;
   box-shadow: var(--shadow-sm);
   -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.option-btn-label {
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.option-btn-best {
+  font-size: 15px;
+  color: var(--color-text-light);
+  font-weight: normal;
 }
 
 .option-btn:active {
@@ -258,8 +277,8 @@ body {
   background: #e8e8e8;
   border: none;
   border-radius: var(--radius-sm);
-  padding: 6px 12px;
-  min-height: 36px;
+  padding: 6px 14px;
+  min-height: 48px;
   cursor: pointer;
   color: #666;
   flex-shrink: 0;
@@ -706,4 +725,40 @@ body {
   box-shadow: 0 4px 0 #9e9e9e;
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+/* ===== 音量トグル ===== */
+.btn-sound-toggle {
+  font-size: 28px;
+  background: none;
+  border: 2px solid var(--color-card-border);
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+
+.btn-sound-toggle:active {
+  background: var(--color-card-border);
+}
+
+/* ===== ランドスケープ対応 ===== */
+@media (orientation: landscape) {
+  body::after {
+    content: 'たてにしてね 📱';
+    position: fixed;
+    inset: 0;
+    background: var(--color-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    z-index: 9999;
+  }
 }
