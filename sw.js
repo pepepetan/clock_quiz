@@ -1,4 +1,4 @@
-const CACHE_NAME = 'densha-clock-v1';
+const CACHE_NAME = 'densha-clock-v2';
 
 const CACHE_URLS = [
   './',

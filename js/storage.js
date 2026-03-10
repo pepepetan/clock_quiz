@@ -7,7 +7,7 @@ const Storage = (() => {
 
   const DEFAULT = {
     bestScores: {
-      modeA: { '10q': 0, '20q': 0, '30q': 0 },
+      modeA: { '5q': 0, '10q': 0, '15q': 0 },
       modeB: { '1m': 0, '3m': 0, '5m': 0 }
     },
     unlockedTitles: [],
@@ -22,7 +22,12 @@ const Storage = (() => {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return structuredClone(DEFAULT);
-      return Object.assign(structuredClone(DEFAULT), JSON.parse(raw));
+      const merged = Object.assign(structuredClone(DEFAULT), JSON.parse(raw));
+      merged.bestScores.modeA = Object.assign(
+        structuredClone(DEFAULT.bestScores.modeA), merged.bestScores.modeA ?? {});
+      merged.bestScores.modeB = Object.assign(
+        structuredClone(DEFAULT.bestScores.modeB), merged.bestScores.modeB ?? {});
+      return merged;
     } catch {
       return structuredClone(DEFAULT);
     }

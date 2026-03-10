@@ -55,9 +55,9 @@ const Trains = (() => {
       name: '特急 ひかりレールスター',
       icon: 'assets/titles/title_railstar.png',
       motif: '特急（山陽新幹線系）',
-      condText: { A: '20もんでぜんもんせいかい', B: '5分で30もんいじょうせいかい' },
+      condText: { A: '15もんでぜんもんせいかい', B: '5分で30もんいじょうせいかい' },
       condition: (r) =>
-        r.mode === 'A' ? (r.option === '20q' && r.isAllCorrect) :
+        r.mode === 'A' ? (r.option === '15q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 30),
     },
     {
@@ -82,9 +82,9 @@ const Trains = (() => {
       name: '新幹線 のぞみ',
       icon: 'assets/titles/title_nozomi.png',
       motif: '東海道新幹線（最速）',
-      condText: { A: '★★★で20もんぜんもんせいかい', B: '5分で50もんいじょうせいかい' },
+      condText: { A: '★★★で15もんぜんもんせいかい', B: '5分で50もんいじょうせいかい' },
       condition: (r) =>
-        r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '20q' && r.isAllCorrect) :
+        r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '15q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 50),
     },
     // シークレット称号
@@ -92,9 +92,9 @@ const Trains = (() => {
       name: 'ドクターイエロー',
       icon: 'assets/titles/title_doctoryellow.png',
       motif: '新幹線電気軌道総合試験車',
-      condText: { A: '★★★で30もんぜんもんせいかい', B: '5分で60もんいじょうせいかい' },
+      condText: { A: '★★★で15もんぜんもんせいかい', B: '5分で60もんいじょうせいかい' },
       condition: (r) =>
-        r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '30q' && r.isAllCorrect) :
+        r.mode === 'A' ? (r.difficulty === 'hard' && r.option === '15q' && r.isAllCorrect) :
           (r.option === '5m' && r.score >= 60),
       secret: true,
     },
@@ -137,8 +137,8 @@ const Trains = (() => {
     },
     {
       name: '名古屋駅', icon: 'assets/stamps/stamp_nagoya.png',
-      condText: 'モードAを30もんクリア',
-      condition: (r) => r.mode === 'A' && r.option === '30q',
+      condText: 'モードAを15もんクリア',
+      condition: (r) => r.mode === 'A' && r.option === '15q',
     },
     {
       name: '博多駅', icon: 'assets/stamps/stamp_hakata.png',
@@ -195,7 +195,6 @@ const Trains = (() => {
 
     // 称号チェック
     for (const t of TITLES) {
-      if (t.secret) continue;
       if (t.condition(result, data)) {
         const isNew = Storage.unlockTitle(t.name);
         if (isNew) newTitles.push(t.name);
@@ -204,7 +203,6 @@ const Trains = (() => {
 
     // スタンプチェック
     for (const s of STAMPS) {
-      if (s.secret) continue;
       if (s.condition(result, data)) {
         const isNew = Storage.addStamp(s.name);
         if (isNew) newStamps.push(s.name);
@@ -225,10 +223,9 @@ const Trains = (() => {
 
   /** 解放済み称号の中で最上位（配列後ろほど上位）を返す */
   function getHighestUnlockedTitle(unlockedList) {
-    const nonSecretTitles = TITLES.filter(t => !t.secret).map(t => t.name);
     let highest = '';
-    for (const name of nonSecretTitles) {
-      if (unlockedList.includes(name)) highest = name;
+    for (const t of TITLES) {
+      if (unlockedList.includes(t.name)) highest = t.name;
     }
     return highest;
   }

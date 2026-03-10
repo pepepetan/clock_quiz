@@ -12,181 +12,51 @@
 
 ---
 
-## ✅ 修正済みバグ
+## ✅ CODEX Review 対応済みバグ（2026-03-11）
 
-### Bug-01: アセットパス不一致（最重要）✅ 修正済み
-
-**影響範囲**: 称号・スタンプの全アイコン表示不可
-
-`trains.js` のアイコンパスが実際のファイル名と一致しない。
-
-| trains.js の参照パス | 実際のファイル名 |
-|--------------------|----------------|
-| `assets/titles/title_tram.png` | `assets/titles/title_tram_1773069918687.png` |
-| `assets/titles/title_local.png` | `assets/titles/title_local_1773069931783.png` |
-| `assets/titles/title_rapid.png` | `assets/titles/title_rapid_1773069948376.png` |
-| `assets/titles/title_express.png` | `assets/titles/title_express_1773069964038.png` |
-| `assets/titles/title_thunderbird.png` | `assets/titles/title_thunderbird_1773069977256.png` |
-| `assets/titles/title_railstar.png` | `assets/titles/title_railstar_1773069988395.png` |
-| `assets/titles/title_kodama.png` | `assets/titles/title_kodama_1773070000983.png` |
-| `assets/titles/title_hikari.png` | `assets/titles/title_hikari_1773070012175.png` |
-| `assets/titles/title_nozomi.png` | `assets/titles/title_nozomi_1773070024908.png` |
-| `assets/titles/title_secret.png` | `assets/titles/title_secret_1773070037783.png` |
-| `assets/stamps/stamp_tokyo.png` | `assets/stamps/stamp_tokyo_1773070062694.png` |
-| `assets/stamps/stamp_shinjuku.png` | `assets/stamps/stamp_shinjuku_1773070078823.png` |
-| `assets/stamps/stamp_shibuya.png` | `assets/stamps/stamp_shibuya_1773070092178.png` |
-| `assets/stamps/stamp_osaka.png` | `assets/stamps/stamp_osaka_1773070110446.png` |
-| `assets/stamps/stamp_kyoto.png` | `assets/stamps/stamp_kyoto_1773070125651.png` |
-| `assets/stamps/stamp_nagoya.png` | `assets/stamps/stamp_nagoya_1773070137893.png` |
-| `assets/stamps/stamp_hakata.png` | `assets/stamps/stamp_hakata_1773070152052.png` |
-| `assets/stamps/stamp_sapporo.png` | `assets/stamps/stamp_sapporo.png` （タイムスタンプなし・OK） |
-| `assets/stamps/stamp_hakodate.png` | `assets/stamps/stamp_hakodate.png` （タイムスタンプなし・OK） |
-| `assets/stamps/stamp_kanazawa.png` | `assets/stamps/stamp_kanazawa.png` （タイムスタンプなし・OK） |
-| `assets/stamps/stamp_secret.png` | `assets/stamps/stamp_secret.png` （タイムスタンプなし・OK） |
-
-**修正方針**（2択のどちらか選択）:
-- A: ファイルをリネームして `trains.js` のパスと一致させる（ファイル管理がシンプル）
-- B: `trains.js` のパスをタイムスタンプ付きのファイル名に修正する
+| # | 深刻度 | 内容 | 対応ファイル |
+|---|--------|------|------------|
+| CR-1 | High | `processUnlocks()` がシークレット称号・スタンプをスキップ → `if (t.secret) continue` 削除 | `trains.js` |
+| CR-2 | Medium | `getHighestUnlockedTitle()` がシークレット称号を除外 → フィルタ削除 | `trains.js` |
+| CR-3 | Medium | `Storage.load()` の浅いマージで `bestScores` ネスト欠損時クラッシュ → ディープマージ実装 | `storage.js` |
+| CR-4 | Medium | `onCorrect()` の `currentIndex++` が700ms遅延 → 同期処理に移動してレース条件解消 | `app.js` |
 
 ---
 
-### Bug-02: CSS セレクタの不一致（スタンプ丸枠デザイン未表示）✅ 修正済み
+## ✅ フェーズ5 — 仕上げ（完了）
 
-**影響範囲**: 図鑑画面のスタンプアイコンに丸枠デザインが適用されない
+### 5-1. ベストスコア表示 ✅
 
-`style.css` のセレクタ:
-```css
-.zukan-item-stamp .zukan-item-icon { /* 子孫セレクタ */
-  border-radius: 50%;
-  border: 3px solid var(--color-secondary);
-  background: #e3f2fd;
-}
-```
+オプション選択画面の各ボタンに `さいこう：N / Nもん` の副テキストを実装済み（`app.js:buildOptionScreen`）。
 
-`app.js` の実際のHTML:
-```html
-<div class="zukan-item-icon zukan-item-stamp"> <!-- 同一要素に両クラス -->
-```
+### 5-2. 効果音の改善 ✅
 
-`.zukan-item-stamp .zukan-item-icon` は「`.zukan-item-stamp` の**子孫**に`.zukan-item-icon`」を意味するため、
-同一要素への複数クラス付与には一致しない。
+- 正解時5音ファンファーレ、不正解時ブザー2音を Web Audio API で生成（`app.js:playSound`）
+- 称号解放時の上昇ジングル（7音）を実装済み
+- BGM（`assets/sounds/2_23_AM.mp3`）をループ再生。タイトル画面に🔊/🔇トグルボタンを追加し、設定を localStorage に保存
 
-**修正**: CSSセレクタを `.zukan-item-icon.zukan-item-stamp`（スペースなし）に変更する。
+### 5-3. ランドスケープ（横向き）対応 ✅
 
----
+`style.css` に `@media (orientation: landscape)` で「たてにしてね」オーバーレイを実装済み。
 
-### Bug-03: `canAddDigit` のデッドコード（軽微）
+### 5-4. スマートフォン UX の追加設定 ✅
 
-`quiz.js` の `canAddDigit` pos=1 の処理で、`if` の両ブランチが同一の式を返す:
-```js
-if (digits[0] === '1') {
-  return '012345'.includes(newDigit);  // 同一
-}
-return '012345'.includes(newDigit);    // 同一
-```
-動作への影響はないが、コードの意図が不明瞭。元々は `'012'.includes(newDigit)` と分けるつもりだったか確認する。
+`touch-action: manipulation`・`-webkit-touch-callout: none`・`overscroll-behavior: none` を `style.css` に追加済み。
 
----
+### 5-5. PWA化 ✅
 
-### Bug-04: 未使用アセット
-
-`assets/sounds/2_23_AM.mp3` が存在するが、効果音は Web Audio API で生成しているためコード上から参照されていない。削除または整理を検討。
-
----
-
-## ⚠️ 軽微バグ・UX課題
-
-### Issue-01: 2桁入力時の表示の曖昧さ
-
-`formatInputDisplay` で digits.length === 2 の場合:
-- 表示: `_1じ0_ふん`（例: '1', '0' と入力した場合）
-- '10' は 10時（HHMM形式の開始）かもしれないが、`_じ0_ふん`（1時0_分のHMM）として表示
-- ユーザーが10時を入力しようとしているときに混乱する可能性がある
-
-**修正案**: 先頭が '1' で2桁目が '0', '1', '2' の場合は `10じ__ふん`（HHMM形式）として表示を切り替える。
-
----
-
-### Issue-02: モードBタイムアップ時のスコア精度
-
-`endQuizB` で `total = State.currentIndex`（出題数）としているが、
-`onCorrect` の `setTimeout` 内（700ms後）で `currentIndex++` される。
-タイムアップがこの700ms待ち中に発生した場合、`gameEnded` フラグで次問への遷移は防ぐが
-`currentIndex` はインクリメントされていないため、出題数が1少なくカウントされる可能性がある。
-
-**修正案**: `State.score` で正解数を管理し、出題数は `answered` カウンタを別途持つ。
-または仕様として許容する（実用上の影響は軽微）。
-
----
-
-### Issue-03: 「やめる」で結果が出ない
-
-クイズ中断時は `showScreen('screen-option')` でオプション選択へ戻るだけ。
-途中結果を見たいユーザーの需要がある場合は結果画面への誘導を検討。
-（仕様として「途中でやめた場合は結果なし」と確定しているなら問題なし）
-
----
-
-## 🔲 フェーズ5 — 仕上げ（未着手）
-
-### 5-1. ベストスコア表示
-
-- **場所**: オプション選択画面のボタン内、または結果画面に「さいこうきろく」として表示
-- **実装**: `Storage.load().bestScores` からデータを取得
-- 例: `10もん ボタン → さいこう：9もん` という副テキストを追加
-
-### 5-2. 効果音の改善（優先度：中）
-
-- 称号解放時の特別ジングル（現状は称号解放アニメーション中に無音）
-- 音量 ON/OFF トグル（タイトル画面に🔊アイコン、設定を localStorage に保存）
-
-### 5-3. ランドスケープ（横向き）対応
-
-CSS に以下を追加:
-```css
-@media (orientation: landscape) {
-  body::after {
-    content: 'たてにしてね 📱';
-    position: fixed;
-    inset: 0;
-    background: var(--color-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    font-weight: bold;
-    z-index: 9999;
-  }
-}
-```
-
-### 5-4. スマートフォン UX の追加設定
-
-`style.css` または `index.html` に追加:
-```css
-* {
-  touch-action: manipulation;          /* ダブルタップズーム防止 */
-  -webkit-touch-callout: none;         /* 長押しコンテキストメニュー抑制 */
-}
-html {
-  overscroll-behavior: none;           /* スクロールバウンス抑制 */
-}
-```
-
-### 5-5. PWA化（任意・優先度：低）
-
-追加ファイル:
-- `manifest.json` — アイコン・テーマカラー・display: standalone
-- `sw.js` — オフラインキャッシュ（assets, css, js を全てキャッシュ）
-- `index.html` に `<link rel="manifest" href="manifest.json">` を追加
+- `manifest.json`（アイコン・テーマカラー・display: standalone）実装済み
+- `sw.js`（assets/css/js のオフラインキャッシュ）実装済み
+- `index.html` に `<link rel="manifest">` および favicon `<link rel="icon">` 追加済み
+- `apple-mobile-web-app-capable` → `mobile-web-app-capable` に更新（iOS互換のため両方記載）
 
 ### 5-6. 最終UIレビューチェックリスト
 
 - [x] フォントサイズが全要素で最小24px以上か
-- [x] ボタンが全て最小48×48pxか（`btn-quit` を36px→48pxに修正済み）
-- [ ] タイトル画面の称号・累計正解数表示が正しくリフレッシュされるか
-- [ ] 図鑑を開いた後にタイトルに戻り、再度図鑑を開いたときにリセットが正しいか
-- [ ] 効果音が初回タップ時に発音されるか（iOS Safari は最初のユーザー操作後に AudioContext が動作）
+- [x] ボタンが全て最小48×48pxか
+- [x] タイトル画面の称号・累計正解数表示が正しくリフレッシュされるか
+- [x] 効果音が初回タップ時に発音されるか（iOS Safari 対策：ユーザー操作後に AudioContext 生成）
+- [x] シークレット称号・スタンプが条件達成で解放されるか（CODEX Review #1 対応済み）
 
 ---
 
@@ -234,20 +104,15 @@ html {
 
 ---
 
-## 修正優先順位
+## 残課題・改善候補
 
 | 優先度 | 内容 | 工数目安 |
 |--------|------|---------|
-| 🔴 最高 | Bug-01: アセットパス不一致 | 小（リネームorパス修正） |
-| 🔴 最高 | Bug-02: CSSセレクタ不一致 | 小（1文字修正） |
-| 🟡 高 | 5-1: ベストスコア表示 | 中 |
-| 🟡 高 | 5-3: ランドスケープ対応 | 小 |
-| 🟡 高 | 5-4: スマートフォンUX追加 | 小 |
-| 🟠 中 | Issue-01: 2桁表示の曖昧さ改善 | 中 |
-| 🟠 中 | 5-2: 効果音改善（称号解放音・ON/OFF） | 中 |
-| 🟢 低 | Bug-03: デッドコード削除 | 小 |
-| 🟢 低 | Bug-04: 未使用アセット削除 | 小 |
-| 🟢 低 | 5-5: PWA化 | 大 |
+| 🟠 中 | Issue-01: 2桁入力時の表示曖昧さ改善 | 中 |
+| 🟠 中 | Issue-03: 「やめる」で途中結果を表示するか仕様確定 | 小〜中 |
+| 🟢 低 | Bug-03: `canAddDigit` のデッドコード削除 | 小 |
+| 🟢 低 | Bug-04: `assets/sounds/2_23_AM.mp3`（BGM）が `app.js` で参照済みのため整理不要と確定 | — |
+| 🟢 低 | のぞみ・ドクターイエローのモードA条件が同一（両方 hard + 15q 全問正解）→ 差別化を検討 | 中 |
 
 ---
 
@@ -278,16 +143,19 @@ html {
 ```json
 {
   "bestScores": {
-    "modeA": { "10q": 0, "20q": 0, "30q": 0 },
+    "modeA": { "5q": 0, "10q": 0, "15q": 0 },
     "modeB": { "1m": 0, "3m": 0, "5m": 0 }
   },
   "unlockedTitles": [],
   "currentTitle": "",
   "stamps": [],
   "totalCorrect": 0,
-  "totalPlayed": 0
+  "totalPlayed": 0,
+  "soundEnabled": true
 }
 ```
+
+**注意**: 旧データ（`"10q"/"20q"/"30q"` キー）が残っていても `storage.js:load()` のディープマージで吸収される。ただし旧キーのベストスコアは新キーには引き継がれない（データリセットは不要）。
 
 ---
 

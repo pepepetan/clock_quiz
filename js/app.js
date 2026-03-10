@@ -30,7 +30,7 @@ const Bgm = (() => {
 const State = {
   mode: null,       // 'A' | 'B'
   difficulty: null, // 'easy' | 'normal' | 'hard' | 'random'
-  option: null,     // 'A': '10q'|'20q'|'30q' / 'B': '1m'|'3m'|'5m'
+  option: null,     // 'A': '5q'|'10q'|'15q' / 'B': '1m'|'3m'|'5m'
 
   questions: [],
   currentIndex: 0,
@@ -144,9 +144,9 @@ function buildOptionScreen() {
   if (State.mode === 'A') {
     title.textContent = 'もんだいすうをえらんでね';
     [
+      { label: '5もん', value: '5q', total: 5 },
       { label: '10もん', value: '10q', total: 10 },
-      { label: '20もん', value: '20q', total: 20 },
-      { label: '30もん', value: '30q', total: 30 },
+      { label: '15もん', value: '15q', total: 15 },
     ].forEach(opt => {
       const best = data.bestScores.modeA[opt.value] || 0;
       const bestText = best > 0 ? `さいこう：${best} / ${opt.total}もん` : 'きろくなし';
@@ -288,6 +288,7 @@ function submitAnswer() {
 
 function onCorrect() {
   State.score++;
+  State.currentIndex++;
   const el = document.getElementById('answer-display');
   el.classList.add('flash-correct');
   playSound('correct');
@@ -297,7 +298,6 @@ function onCorrect() {
     // タイムアップや「やめる」で既に終了していたら何もしない
     if (State.gameEnded) return;
     State.submitting = false;
-    State.currentIndex++;
     if (State.mode === 'A' && State.currentIndex >= State.questions.length) {
       endQuizA();
     } else if (State.mode === 'B' && State.currentIndex >= State.questions.length) {
